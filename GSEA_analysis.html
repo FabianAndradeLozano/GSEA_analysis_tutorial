@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>GSEA_analysis.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="gsea-analysis">GSEA Analysis</h1>
+<p>To perform Gene Set Enrichment Analysis (GSEA), download the latest version of the software from https://www.gsea-msigdb.org/gsea/downloads.jsp for your operating system, and verify your system meets the Java version requirements.</p>
+<p>For a complete guide to the GSEA page, file formats, and software usage, see the tutorial:</p>
+<p>https://www.youtube.com/watch?v=KY6SS4vRchY&amp;t=2124s</p>
+<p>Also, for detailed information, see the GSEA User Guide:
+https://docs.gsea-msigdb.org/#GSEA/GSEA_User_Guide/</p>
+<h1 id="files-required">Files Required</h1>
+<p>The GSEA software requires two main input files:</p>
+<ol>
+<li>
+<p>normalized gene read counts in TXT format</p>
+<p>From the <strong>normalized read counts</strong>, we prepared the appropriate files to run the GSEA analysis, adding the Gene name and Description column (ensembl gene id).</p>
+<p><img src="GSEA analysis/image.png" alt="image.png"></p>
+</li>
+<li>
+<p>sample condition descriptions in CLS format</p>
+<p>The <strong>CLS file</strong> defines the conditions for each sample column to compare. It specifies the number of samples, levels, level names, and the level name for each sample (matching the column names in the normalized file).</p>
+<p>Check that the order of the sample column names in the normalized read counts matches the condition set in the 3rd line of the CLS file; otherwise, the comparison will be incorrect.</p>
+<p><img src="GSEA analysis/image 1.png" alt="image.png"></p>
+</li>
+</ol>
+<h2 id="gsea-loading-data-and-run-configuration">GSEA Loading data and run configuration</h2>
+<p><strong>GSEA Load data</strong></p>
+<p>On the main menu, click on &quot;Load data&quot;, and then click on the section &quot;Method 1&quot; → Browse for files…, search for the normalized_counts and CLS files in your folder browser and upload them.</p>
+<p>If the upload completes with no errors, continue with the section Run GSEA. If not, check your file formats, number of samples, levels, spaces, etc.</p>
+<p><strong>Run GSEA</strong></p>
+<p>For the sake of this tutorial, we will perform a basic analysis using the mouse MH: hallmark gene sets, which contain &quot;Hallmark gene sets that summarize and represent specific well-defined biological states or processes and display coherent expression.&quot;</p>
+<p>This collection of gene sets gives an overall overview of the most representative biological processes. However, if you are interested in gene sets related to the immune system, it may be more useful to use the M7: immunologic signature gene sets. For more information about specific gene set descriptions and collections, see:</p>
+<p><strong>GSEA disclaimer:</strong> NOTE: we strongly discourage running analyses against the full Mouse MSigDB GMTs. We recommend using the above GMTs instead for more focused results.
+https://www.gsea-msigdb.org/gsea/msigdb/index.jsp</p>
+<p>The following inputs were set for the <strong>Required fields</strong> section:</p>
+<ul>
+<li><strong>Expression dataset:</strong> Normalized_counts.txt (see Files 1 section).</li>
+<li><strong>Gene sets database:</strong> mh.all.v2026.1.Mm.symbols.gmt in the Mouse collections tab.</li>
+<li><strong>Number of permutations:</strong> 1000</li>
+<li><strong>Phenotype labels:</strong> choose the comparison you want to study.</li>
+<li><strong>Collapse/Remap to gene symbols:</strong> &quot;No-collapse&quot;, as we are using RNA-seq data and already have gene symbol columns.</li>
+<li><strong>Permutation type:</strong> &quot;gene_set&quot;, because the number of samples for each condition is below seven (this determines how p-values are calculated by randomizing either phenotype labels or genes in the gene set).</li>
+<li><strong>Chip platform:</strong> &quot;Mouse_Gene_Symbol_Remapping_MSigDB.v2026.Mm.chip&quot;, as our Name column in normalized_counts.txt corresponds to the Gene_symbol nomenclature.</li>
+</ul>
+<p>For <strong>Basic fields</strong>:</p>
+<ul>
+<li><strong>Analysis name:</strong> (enter a descriptive name for your analysis)</li>
+<li><strong>Enrichment statistic:</strong> Weighted (default, recommended)</li>
+<li><strong>Metric for ranking genes:</strong> &quot;Signal to noise&quot; (default). If the number of control samples is below 3, set &quot;Ratio of classes&quot;.</li>
+<li><strong>Gene list sorting mode:</strong> &quot;real&quot; values</li>
+<li><strong>Gene list ordering mode:</strong> &quot;descending&quot; - this determines how GSEA ranks the list (descending: top genes are most positively associated; ascending: top genes are most negatively associated).</li>
+<li><strong>Max size:</strong> exclude larger sets: 300 (larger sets are often non-specific and can dominate results)</li>
+<li><strong>Min size:</strong> exclude smaller sets: 15 (smaller sets are statistically unstable and can produce false positives)</li>
+<li><strong>Save results in this folder:</strong> path to save your results.</li>
+</ul>
+<p><img src="GSEA analysis/image 2.png" alt="image.png"></p>
+<p>For more details about fields and the advanced section, see:
+https://docs.gsea-msigdb.org/#GSEA/GSEA_User_Guide/#run-gsea-page</p>
+<p>After configuration in Run GSEA, you can run your analysis.</p>
+<p><img src="GSEA analysis/082a2d7b-4a6f-4800-9b35-2c4130857447.png" alt="image.png"></p>
+<h1 id="gsea-reports">GSEA Reports</h1>
+<p>For each run, your report links will be saved in the section:</p>
+<p><img src="GSEA analysis/image 3.png" alt="image.png"></p>
+<p>Click on the status link for the analysis you are interested in, and the results will open in your browser.
+For interpretation of your results, see this quick guide:
+<a href="https://www.metwarebio.com/gsea-enrichment-analysis-guide/">https://www.metwarebio.com/gsea-enrichment-analysis-guide/</a>
+and the official GSEA guide for interpreting results for more information:
+https://docs.gsea-msigdb.org/#GSEA/GSEA_User_Guide/#interpreting-gsea-results</p>
+<h2 id="overview">Overview</h2>
+<p>On the main page, you will find a summary and links to the results for the enriched gene sets found for both the control and treatment groups.</p>
+<p><img src="GSEA analysis/image 4.png" alt="image.png"></p>
+<h2 id="enrichment-results-in-html">Enrichment results in HTML</h2>
+<p>If you click on the results for phenotype B, you will find a table with the total number of gene sets enriched for group B, along with different enrichment metric scores and p-values:</p>
+<p><img src="GSEA analysis/image 5.png" alt="image.png"></p>
+<ul>
+<li><strong>SIZE</strong>
+<ul>
+<li>The total number of genes in this gene set.</li>
+</ul>
+</li>
+<li><strong>ES (Enrichment Score)</strong>
+<ul>
+<li>A running sum statistic that <strong>measures the degree to which a gene set is overrepresented</strong> at the top (upregulated) or bottom (downregulated) of the ranked gene list.</li>
+<li>A positive <strong>ES</strong> suggests <strong>upregulation</strong>, and a negative ES suggests <strong>downregulation</strong> in the phenotype.</li>
+</ul>
+</li>
+<li><strong>NES (Normalized Enrichment Score)</strong>
+<ul>
+<li>The ES normalized to account for the number of genes in the gene set.</li>
+<li>It allows comparison across gene sets.</li>
+<li><strong>Higher absolute values indicate stronger enrichment (higher relative number of genes found in a set).</strong></li>
+</ul>
+</li>
+<li><strong>NOM p-val (Nominal p-value)</strong>
+<ul>
+<li>Measures the statistical significance of the enrichment score.</li>
+<li><strong>A lower p-value (&lt;0.05)</strong> indicates the gene set is significantly enriched.</li>
+</ul>
+</li>
+<li><strong>FDR q-val (False Discovery Rate)</strong>
+<ul>
+<li>Adjusted p-value to correct for multiple testing (similar to the Benjamini-Hochberg correction).</li>
+<li><strong>Values &lt; 0.25</strong> are typically considered significant.</li>
+</ul>
+</li>
+</ul>
+<h3 id="key-metric-parameters-to-filter-the-results-%F0%9F%92%A1">Key metric parameters to filter the results 💡</h3>
+<ul>
+<li><strong>Highly enriched gene sets</strong> have <strong>high NES</strong> and <strong>low FDR q-values</strong> (p-value &lt; 0.05, q-value &lt; 0.25).</li>
+</ul>
+<h2 id="gene-set-gs-details">Gene Set (GS) Details</h2>
+<p>If you want more information about a specific gene set, click on &quot;details…&quot; and a new window will open:
+In this plot, the y-axis represents the enrichment score, and the x-axis shows the ranked gene list position. The green line goes up when a gene from the set is found, and goes down when it is not. Each black tick represents a gene from the HALLMARK_OXIDATIVE_PHOSPHORYLATION gene set.</p>
+<p>The <strong>high concentration of black ticks on the left</strong> indicates that these genes are among the most <strong>significantly upregulated</strong> in the ranked gene list.</p>
+<p>If the black ticks cluster:</p>
+<ul>
+<li>On the left → pathway genes are mostly upregulated</li>
+<li>On the right → mostly downregulated</li>
+<li>Randomly spread → not enriched</li>
+</ul>
+<p>The blue and red colors at the bottom of the black ticks indicate genes upregulated in the experimental group B (red) versus the control group D (blue).</p>
+<p><img src="GSEA analysis/image 6.png" alt="image.png"></p>
+<h2 id="gene-table">Gene Table</h2>
+<p>This table lists the genes found in the gene set, in the same order as they appear in the enrichment plot above.</p>
+<p><img src="GSEA analysis/image 7.png" alt="image.png"></p>
+<ul>
+<li><strong>RANK METRIC SCORE</strong>
+<ul>
+<li>A score that measures how <strong>strongly</strong> a gene is correlated with the phenotype.</li>
+<li><strong>Higher scores</strong> indicate a stronger correlation.</li>
+</ul>
+</li>
+<li><strong>RUNNING ES (Enrichment Score Contribution)</strong>
+<ul>
+<li>The contribution of the gene to the overall <strong>Enrichment Score (ES)</strong> as the ranking progresses.</li>
+<li>A higher running ES means the gene contributes significantly to the enrichment of the <strong>interferon alpha response</strong> pathway.</li>
+</ul>
+</li>
+<li><strong>CORE ENRICHMENT</strong>
+<ul>
+<li>Indicates whether the gene is part of the <strong>leading-edge subset</strong> (i.e., the most significant contributors to enrichment).</li>
+<li><strong>&quot;Yes&quot;</strong> means this gene is a key driver of pathway activation.</li>
+</ul>
+</li>
+</ul>
+
+</body>
+</html>
